@@ -4,6 +4,7 @@ import (
 	"fmt" // É um pacote usado para formartar e imprimir texto no console
 	"log"
 	"net/http"
+	"os"
 	
 	
 	"ecommerce-api/internal/config"
@@ -33,8 +34,14 @@ func main() {
 
 	r := handler.SetupRoutes(productHand, userHand)
 
-	fmt.Println("Server na porta 8080")
-	err := http.ListenAndServe(":8080", r)
+	// PORT permite subir a API ao lado de outro serviço que já ocupe a 8080
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+
+	fmt.Println("Server na porta " + port)
+	err := http.ListenAndServe(":"+port, r)
 
 	if err != nil {
 		log.Fatal("Erro no servidor: ", err)
