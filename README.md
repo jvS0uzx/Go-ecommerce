@@ -31,7 +31,7 @@ internal/handler         rotas e handlers HTTP
 internal/service         regras de negócio
 internal/repository      acesso ao banco
 internal/model           structs de Produto e Usuário
-migrations/              schema versionado (up e down)
+migrations/              schema e seed de produtos, versionados (up e down)
 postman/                 coleção e ambiente de testes do Postman
 ```
 
@@ -73,6 +73,10 @@ Pré-requisitos: Go 1.26+, um PostgreSQL acessível e o CLI do `golang-migrate`.
    migrate -path migrations -database "$DATABASE_URL" up
    ```
 
+   A segunda migration (`000002_seed_products`) insere 12 produtos do dataset,
+   o suficiente para a API responder e a coleção do Postman passar num banco
+   vazio. Produtos que já existirem no banco não são alterados.
+
 3. Suba a API:
 
    ```bash
@@ -101,8 +105,8 @@ uma tem asserções em `pm.test` (status, corpo e tempo de resposta).
 | `produtoId`     | `0108775015`            | Produto que já existe no banco (busca por id)|
 | `novoProdutoId` | `9990000001`            | Produto criado, editado e removido no fluxo  |
 
-`produtoId` precisa existir no seu banco; troque pelo `article_id` de algum
-produto importado do dataset. As requisições de criar, atualizar e remover
+`produtoId` vem do seed das migrations; se o seu banco não o tiver, troque pelo
+`article_id` de algum produto existente. As requisições de criar, atualizar e remover
 dependem da ordem, então rode a coleção inteira pelo Collection Runner.
 
 ### Postman desktop (local)
