@@ -1,8 +1,59 @@
 # Go-ecommerce
 
+![Go 1.26](https://img.shields.io/badge/Go-1.26-00ADD8?logo=go&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
+[![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-green)](LICENSE)
+
 API REST de e-commerce em Go, feita para aprender a linguagem e validar uma
 arquitetura em camadas antes de usá-la em projeto de trabalho. Cobre catálogo de
 produtos e cadastro de usuários, com PostgreSQL e migrations versionadas.
+
+## Sumário
+
+1. [Funcionalidades](#funcionalidades)
+2. [Início rápido](#início-rápido)
+3. [Stack](#stack)
+4. [Arquitetura](#arquitetura)
+5. [Endpoints](#endpoints)
+6. [Como rodar](#como-rodar)
+7. [Testes no Postman](#testes-no-postman)
+8. [Próximos passos](#próximos-passos)
+9. [Licença](#licença)
+
+## Funcionalidades
+
+- CRUD de produtos: listar, buscar pelo id, criar, atualizar e remover. Produto
+  inexistente responde 404; corpo inválido ou sem os campos obrigatórios, 400.
+- Cadastro de usuário, com a senha salva como hash bcrypt.
+- Schema e seed versionados com `golang-migrate`, cada migration com `up` e `down`.
+- CORS aberto, com resposta aos preflights, para chamadas feitas do navegador.
+- Porta configurável pela variável `PORT` (padrão 8080).
+- Coleção do Postman com asserções para o `/ping` e o CRUD de produtos, que
+  também roda pela linha de comando com o Newman.
+
+## Início rápido
+
+Com Go 1.26+, um banco vazio no PostgreSQL e o CLI do `golang-migrate` (veja os
+pré-requisitos em [Como rodar](#como-rodar)):
+
+```bash
+git clone https://github.com/jvS0uzx/Go-ecommerce.git
+cd Go-ecommerce
+export DATABASE_URL="postgres://usuario:senha@localhost:5432/ecommerce?sslmode=disable"
+echo "DATABASE_URL=$DATABASE_URL" > .env
+migrate -path migrations -database "$DATABASE_URL" up
+go run ./cmd/api
+```
+
+Em outro terminal:
+
+```bash
+curl http://localhost:8080/ping
+curl http://localhost:8080/produtos
+```
+
+O `/ping` responde `{"message":"pong! API respondendo.","status":"success"}`, e
+`/produtos` devolve os 12 produtos do seed.
 
 ## Stack
 
@@ -60,6 +111,11 @@ Resposta: `201 Created` com `{"mensagem": "Usuário criado com sucesso!"}`.
 ## Como rodar
 
 Pré-requisitos: Go 1.26+, um PostgreSQL acessível e o CLI do `golang-migrate`.
+O CLI, com suporte a PostgreSQL, pode ser instalado pelo próprio Go:
+
+```bash
+go install -tags 'postgres' github.com/golang-migrate/migrate/v4/cmd/migrate@latest
+```
 
 1. Crie o `.env` na raiz com a URL do banco:
 
@@ -67,9 +123,13 @@ Pré-requisitos: Go 1.26+, um PostgreSQL acessível e o CLI do `golang-migrate`.
    DATABASE_URL=postgres://usuario:senha@localhost:5432/ecommerce?sslmode=disable
    ```
 
-2. Aplique as migrations:
+   A API lê esse arquivo ao iniciar e encerra com erro se ele não existir.
+
+2. Aplique as migrations. O `migrate` não lê o `.env`, então exporte a mesma URL
+   no terminal antes:
 
    ```bash
+   export DATABASE_URL="postgres://usuario:senha@localhost:5432/ecommerce?sslmode=disable"
    migrate -path migrations -database "$DATABASE_URL" up
    ```
 
@@ -148,4 +208,4 @@ com Docker. O plano completo está em [`roadmap.md`](roadmap.md).
 
 ## Licença
 
-[MIT](LICENSE)
+[MIT](LICENSE). Feito por João Vitor Bomfim de Souza ([@jvS0uzx](https://github.com/jvS0uzx)).
